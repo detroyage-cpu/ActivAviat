@@ -1,0 +1,2143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GPWS // Honda Activa 5G Voice Warning Deck</title>
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --panel: #151920;
+      --panel-elev: #1e242e;
+      --border: #2a323f;
+      --border-hi: #3f4b5e;
+      --text: #e2e8f0;
+      --muted: #8a95a6;
+      --amber: #f59e0b;
+      --amber-glow: rgba(245, 158, 11, 0.36);
+      --red: #ef4444;
+      --red-glow: rgba(239, 68, 68, 0.42);
+      --green: #22c55e;
+      --green-glow: rgba(34, 197, 94, 0.32);
+      --cyan: #38bdf8;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 50% 0%, #1c2431 0%, var(--bg) 62%),
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 3px);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body { padding: 10px; }
+
+    .app {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Standalone Error Banner */
+    .err-banner {
+      display: none;
+      background: rgba(127, 29, 29, 0.95);
+      border: 2px solid #ef4444;
+      color: #fecaca;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 10px 12px;
+      border-radius: 10px;
+      word-break: break-word;
+      box-shadow: 0 0 18px rgba(239, 68, 68, 0.4);
+    }
+    .err-banner.show { display: block; }
+
+    .card {
+      background: linear-gradient(180deg, #1a2029 0%, var(--panel) 100%);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .title-block h1 {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: #f8fafc;
+    }
+    .title-block .sub {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .phase-badge {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 6px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border-hi);
+      background: #0d1015;
+      color: #cbd5e1;
+    }
+    .phase-badge.green { border-color: var(--green); color: #86efac; }
+    .phase-badge.amber { border-color: var(--amber); color: #fde68a; }
+    .phase-badge.red   { border-color: var(--red); color: #fecaca; background: rgba(239, 68, 68, 0.16); }
+
+    .arm-btn {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      padding: 9px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border-hi);
+      background: var(--panel-elev);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .arm-btn.armed {
+      border-color: var(--amber);
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.22) 0%, rgba(245, 158, 11, 0.1) 100%);
+      color: var(--amber);
+      box-shadow: 0 0 14px var(--amber-glow);
+    }
+
+    /* 6-Segment Envelope Bar */
+    .env-bar {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+      background: #0d1015;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 5px;
+    }
+    .env-seg {
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 800;
+      text-align: center;
+      padding: 6px 2px;
+      border-radius: 6px;
+      background: #171b23;
+      color: #64748b;
+      border: 1px solid transparent;
+      line-height: 1.2;
+    }
+    .env-seg span { display: block; font-size: 7.5px; font-weight: 600; opacity: 0.85; }
+    .env-seg.on-green { background: rgba(34, 197, 94, 0.15); color: #86efac; border-color: rgba(34, 197, 94, 0.65); }
+    .env-seg.on-amber { background: rgba(245, 158, 11, 0.18); color: #fde68a; border-color: var(--amber); }
+    .env-seg.on-red   { background: rgba(239, 68, 68, 0.22); color: #fecaca; border-color: var(--red); }
+
+    /* Main HUD Grid */
+    .hud-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 620px) { .hud-grid { grid-template-columns: 1.15fr 0.85fr; } }
+
+    .label {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .speedo-box { display: flex; flex-direction: column; align-items: center; }
+    .speedo-svg { width: 100%; max-width: 320px; height: auto; display: block; }
+    .digital-readout { text-align: center; margin-top: 8px; padding-top: 4px; }
+    .spd-num {
+      font-family: var(--mono);
+      font-size: 46px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1;
+      text-shadow: 0 0 18px rgba(255, 255, 255, 0.14);
+    }
+    .spd-unit { font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: 0.14em; margin-top: 4px; }
+
+    .telemetry-row { width: 100%; display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+    .rpm-col { flex: 1; min-width: 0; }
+    .rpm-head { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 9.5px; color: var(--muted); margin-bottom: 3px; }
+    .bar-track { height: 8px; border-radius: 999px; background: #0b0d11; border: 1px solid var(--border); overflow: hidden; }
+    .bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--green), var(--amber) 72%, var(--red)); }
+
+    .delta-pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 9px;
+      border-radius: 6px;
+      background: #0d1015;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .delta-pill.accel { border-color: var(--red); color: #fca5a5; }
+    .delta-pill.brake { border-color: var(--amber); color: #fde68a; }
+
+    /* GPS Diagnostics Strip */
+    .gps-strip {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+      padding: 8px;
+      border-radius: 9px;
+      background: #0d1015;
+      border: 1px solid var(--border);
+    }
+    @media (max-width: 520px) { .gps-strip { grid-template-columns: repeat(2, 1fr); } }
+    .gps-cell { display: flex; flex-direction: column; gap: 2px; padding: 4px 6px; border-radius: 6px; background: #141820; border: 1px solid #222934; }
+    .gps-k { font-family: var(--mono); font-size: 8px; letter-spacing: 0.1em; color: var(--muted); }
+    .gps-v { font-family: var(--mono); font-size: 10.5px; font-weight: 800; color: #e2e8f0; }
+    .gps-v.ok { color: #86efac; }
+    .gps-v.warn { color: #fde68a; }
+    .gps-v.err { color: #fca5a5; }
+    .gps-note {
+      grid-column: 1 / -1;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fde68a;
+      display: none;
+    }
+    .gps-note.show { display: block; }
+
+    /* Right Telemetry Column: Fuel & Trip */
+    .side-col { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; border-top: 1px solid var(--border); padding-top: 12px; }
+    @media (min-width: 620px) { .side-col { border-top: none; border-left: 1px solid var(--border); padding-top: 0; padding-left: 14px; } }
+
+    .fuel-pct { font-family: var(--mono); font-size: 18px; font-weight: 800; color: var(--green); margin-top: 2px; }
+    .fuel-pct.amber { color: var(--amber); }
+    .fuel-pct.red   { color: var(--red); }
+    .fuel-sub { font-family: var(--mono); font-size: 10px; color: var(--muted); margin-top: 3px; }
+    .fuel-track { position: relative; height: 12px; border-radius: 6px; background: #0b0d11; border: 1px solid var(--border); margin-top: 8px; overflow: hidden; }
+    .fuel-fill { height: 100%; width: 100%; background: var(--green); }
+    .fuel-marker { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(255, 255, 255, 0.55); }
+    .fuel-legend { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 8.5px; color: var(--muted); margin-top: 4px; }
+
+    .trip-box { background: #0e1117; border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+    .trip-val { font-family: var(--mono); font-size: 20px; font-weight: 800; color: var(--cyan); margin-top: 2px; }
+
+    /* Buttons */
+    .btn {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-hi);
+      background: var(--panel-elev);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn.on-amber { border-color: var(--amber); color: var(--amber); background: rgba(245, 158, 11, 0.13); }
+    .btn.on-green { border-color: var(--green); color: #86efac; background: rgba(34, 197, 94, 0.13); }
+    .btn.danger   { border-color: rgba(239, 68, 68, 0.7); color: #fca5a5; background: rgba(239, 68, 68, 0.08); }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    /* Pedals */
+    .pedals { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; position: relative; }
+    .pedal {
+      height: 112px;
+      border-radius: 12px;
+      border: 2px solid var(--border-hi);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      cursor: pointer;
+    }
+    .pedal-brake { background: linear-gradient(180deg, #2b181b 0%, #160d0f 100%); border-color: #5c2a31; }
+    .pedal-gas   { background: linear-gradient(180deg, #2c2212 0%, #161109 100%); border-color: #6d4d15; }
+    .pedal.pressed { transform: translateY(3px); }
+    .pedal-brake.pressed { border-color: var(--red); box-shadow: 0 0 18px var(--red-glow); }
+    .pedal-gas.pressed   { border-color: var(--amber); box-shadow: 0 0 18px var(--amber-glow); }
+    .pedal-title { font-family: var(--mono); font-size: 16px; font-weight: 800; letter-spacing: 0.14em; }
+    .pedal-brake .pedal-title { color: #fecaca; }
+    .pedal-gas .pedal-title   { color: #fde68a; }
+    .pedal-sub { font-family: var(--mono); font-size: 9.5px; color: var(--muted); }
+
+    .pedals.gps-locked .pedal { opacity: 0.32; filter: grayscale(0.5); pointer-events: none; }
+    .gps-pedal-overlay { display: none; position: absolute; inset: 0; align-items: center; justify-content: center; pointer-events: none; }
+    .pedals.gps-locked .gps-pedal-overlay { display: flex; }
+    .gps-pedal-badge {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--green);
+      background: rgba(11, 13, 16, 0.9);
+      color: #86efac;
+      box-shadow: 0 0 16px var(--green-glow);
+    }
+
+    /* Controls & Loader */
+    .audio-grid { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+    .file-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      font-family: var(--mono); font-size: 11px; font-weight: 800;
+      padding: 10px 14px; border-radius: 8px; background: var(--amber); color: #0b0d10; cursor: pointer;
+    }
+    .file-btn-sec {
+      display: inline-flex; align-items: center; justify-content: center;
+      font-family: var(--mono); font-size: 10.5px; font-weight: 700;
+      padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border-hi);
+      background: var(--panel-elev); color: var(--text); cursor: pointer;
+    }
+    .mix-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-family: var(--mono); font-size: 10.5px; color: var(--muted); }
+    .mix-row input[type="range"] { flex: 1; accent-color: var(--amber); }
+
+    .status-banner {
+      margin-top: 8px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: 1px dashed var(--border-hi);
+      background: #0f1319;
+      color: var(--text);
+    }
+    .status-banner.ok   { border-style: solid; border-color: rgba(34, 197, 94, 0.5); color: #86efac; background: rgba(34, 197, 94, 0.08); }
+    .status-banner.warn { border-style: solid; border-color: rgba(245, 158, 11, 0.5); color: #fde68a; background: rgba(245, 158, 11, 0.08); }
+    input[type="file"] { display: none; }
+
+    /* Tabs */
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .tab-btn {
+      font-family: var(--mono); font-size: 10px; font-weight: 800;
+      padding: 8px 4px; border-radius: 8px; border: 1px solid var(--border);
+      background: #12161d; color: var(--muted); cursor: pointer;
+    }
+    .tab-btn.active { border-color: var(--amber); color: var(--amber); background: rgba(245, 158, 11, 0.14); }
+
+    /* 32-Channel Annunciator Deck */
+    .deck { display: grid; grid-template-columns: 1fr; gap: 7px; }
+    @media (min-width: 580px) { .deck { grid-template-columns: 1fr 1fr; } }
+    .deck.drag-over { outline: 2px dashed var(--amber); outline-offset: 4px; border-radius: 10px; }
+
+    .tile {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 9px 10px; border-radius: 9px; border: 1px solid var(--border);
+      background: #12151b; cursor: pointer;
+    }
+    .tile.hidden { display: none; }
+    .tile.flash-green { border-color: var(--green); box-shadow: 0 0 14px var(--green-glow); }
+    .tile.flash-amber { border-color: var(--amber); box-shadow: 0 0 14px var(--amber-glow); }
+    .tile.flash-red   { border-color: var(--red);   box-shadow: 0 0 14px var(--red-glow); }
+    .tile.flash-cyan  { border-color: var(--cyan);  box-shadow: 0 0 14px rgba(56, 189, 248, 0.35); }
+
+    .tile-main { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
+    .tile-top { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; font-family: var(--mono); font-size: 10.5px; font-weight: 800; color: #f8fafc; }
+
+    .pill { font-family: var(--mono); font-size: 8px; font-weight: 800; padding: 1px 5px; border-radius: 4px; }
+    .pill.armed   { background: rgba(34, 197, 94, 0.14); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.45); }
+    .pill.latched { background: rgba(148, 163, 184, 0.12); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.3); }
+    .pill.active  { background: rgba(245, 158, 11, 0.25); color: #fde68a; border: 1px solid var(--amber); }
+
+    .pbadge {
+      font-family: var(--mono); font-size: 8px; font-weight: 800; padding: 1px 5px; border-radius: 4px;
+      background: rgba(100, 116, 139, 0.16); color: #94a3b8; border: 1px solid rgba(100, 116, 139, 0.35);
+    }
+    .pbadge.ready  { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border-color: var(--cyan); }
+    .pbadge.buffer { background: rgba(34, 197, 94, 0.16); color: #86efac; border-color: var(--green); }
+    .pbadge.el     { background: rgba(245, 158, 11, 0.18); color: #fde68a; border-color: var(--amber); }
+    .pbadge.err    { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border-color: var(--red); }
+
+    .tile-role { font-family: var(--mono); font-size: 9.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tile-file { font-family: var(--mono); font-size: 9px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tile-file.bound { color: var(--green); }
+
+    .bind-btn {
+      font-family: var(--mono); font-size: 9px; font-weight: 700; padding: 6px 8px;
+      border-radius: 6px; border: 1px solid var(--border-hi); background: var(--panel-elev); color: var(--text);
+      cursor: pointer; flex-shrink: 0;
+    }
+
+    /* Event Log */
+    .log-list { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; font-family: var(--mono); font-size: 10px; color: #cbd5e1; max-height: 150px; overflow-y: auto; }
+    .log-item { padding: 5px 8px; border-radius: 6px; background: #0d1015; border: 1px solid #232934; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  </style>
+</head>
+<body>
+  <!-- 1. TINY STANDALONE ERROR CATCHER (Catches SyntaxError in the main script) -->
+  <div id="errBanner" class="err-banner" role="alert" style="max-width:780px;margin:0 auto 10px auto;"></div>
+  <script>
+    window.onerror = function (msg, url, line, col) {
+      var b = document.getElementById("errBanner");
+      if (b) {
+        b.textContent = "JS ERROR: " + String(msg || "Unknown") + " [Line " + (line || "?") + ":" + (col || "?") + "]";
+        b.classList.add("show");
+      }
+      var s = document.getElementById("sysStatus");
+      if (s) { s.textContent = "JS ERROR"; s.style.color = "#ef4444"; }
+      return false;
+    };
+    window.onunhandledrejection = function (e) {
+      var b = document.getElementById("errBanner");
+      var r = e && e.reason;
+      var msg = (r && r.message) ? r.message : String(r || "Unhandled rejection");
+      if (b) {
+        b.textContent = "ASYNC ERROR: " + msg;
+        b.classList.add("show");
+      }
+      var s = document.getElementById("sysStatus");
+      if (s) { s.textContent = "ASYNC ERROR"; s.style.color = "#ef4444"; }
+    };
+  </script>
+
+  <div class="app">
+    <!-- Header -->
+    <div class="card header">
+      <div class="title-block">
+        <h1>GPWS // SCHUMIXMD × ACTIVA 5G</h1>
+        <div class="sub">32-Clip Matrix • Lazy Decode • 0–70 km/h CVT • 5.30 L Tank (~47 km/L)</div>
+      </div>
+      <div class="header-right">
+        <span id="phaseBadge" class="phase-badge">PARKED</span>
+        <button id="modeToggleBtn" class="btn" type="button">MODE: SIM</button>
+        <button id="armBtn" class="arm-btn armed" type="button">MASTER ARM: ON</button>
+      </div>
+    </div>
+
+    <!-- 6-Segment Envelope Bar -->
+    <div class="env-bar" id="envBar">
+      <div class="env-seg" data-band="10">0–10<span>IDLE</span></div>
+      <div class="env-seg" data-band="20">10–20<span>LAUNCH</span></div>
+      <div class="env-seg" data-band="30">20–30<span>CLIMB</span></div>
+      <div class="env-seg" data-band="40">30–40<span>CITY</span></div>
+      <div class="env-seg" data-band="50">40–50<span>CRUISE</span></div>
+      <div class="env-seg" data-band="55">50–60+<span>ALERT</span></div>
+    </div>
+
+    <!-- Main Cockpit HUD -->
+    <div class="card hud-grid">
+      <div class="speedo-box">
+        <svg class="speedo-svg" viewBox="0 0 260 165" aria-label="Analog speedometer 0 to 70 km/h">
+          <path d="M 30 140 A 100 100 0 0 1 230 140" fill="none" stroke="#232934" stroke-width="14" stroke-linecap="round" />
+          <g id="speedoBands"></g>
+          <g id="speedoTicks"></g>
+          <g id="speedoNeedle" transform="rotate(-90 130 140)">
+            <polygon points="127,140 130,44 133,140" fill="#f59e0b" />
+            <circle cx="130" cy="140" r="10" fill="#1a1f27" stroke="#f59e0b" stroke-width="2.5" />
+          </g>
+        </svg>
+        <div class="digital-readout">
+          <div id="spdVal" class="spd-num">0</div>
+          <div class="spd-unit">KM / H</div>
+        </div>
+        <div class="telemetry-row">
+          <div class="rpm-col">
+            <div class="rpm-head"><span>CVT RPM</span><span id="rpmVal">1200</span></div>
+            <div class="bar-track"><div id="rpmFill" class="bar-fill"></div></div>
+          </div>
+          <div id="deltaPill" class="delta-pill">Δ 0.0 /s</div>
+        </div>
+
+        <div class="gps-strip" aria-label="GPS Diagnostics">
+          <div class="gps-cell"><span class="gps-k">GPS STATUS</span><span id="gpsStatusVal" class="gps-v">OFF</span></div>
+          <div class="gps-cell"><span class="gps-k">ACCURACY</span><span id="gpsAccVal" class="gps-v">—</span></div>
+          <div class="gps-cell"><span class="gps-k">SOURCE</span><span id="gpsSrcVal" class="gps-v">—</span></div>
+          <div class="gps-cell"><span class="gps-k">LAST FIX</span><span id="gpsAgeVal" class="gps-v">—</span></div>
+          <div id="gpsNote" class="gps-note"></div>
+        </div>
+      </div>
+
+      <div class="side-col">
+        <div>
+          <div class="label">Activa 5G Fuel Tank (5.30 L)</div>
+          <div id="fuelPctText" class="fuel-pct">5.30 / 5.30 L (100%)</div>
+          <div id="fuelMeta" class="fuel-sub">EST RANGE: ~249 km • ~47 km/L</div>
+          <div class="fuel-track">
+            <div id="fuelFill" class="fuel-fill"></div>
+            <div class="fuel-marker" style="left:10%;"></div>
+            <div class="fuel-marker" style="left:25%;"></div>
+          </div>
+          <div class="fuel-legend"><span>0.0 E</span><span>10% CRIT</span><span>25% LOW</span><span>5.3 F</span></div>
+          <div class="row-2" style="margin-top:8px;">
+            <button id="fuelScaleBtn" class="btn on-amber" type="button">SCALE: 25x</button>
+            <button id="refuelBtn" class="btn on-green" type="button">REFUEL</button>
+          </div>
+        </div>
+
+        <div class="trip-box">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="label">Trip Meter</span>
+            <button id="resetTripBtn" class="btn" type="button" style="padding:4px 8px; font-size:9px;">RESET TRIP</button>
+          </div>
+          <div id="tripVal" class="trip-val">0 m (0.00 km)</div>
+          <div class="fuel-sub">Next callout: <span id="nextTripLabel">100 m</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pedals & Audio Controls -->
+    <div class="card">
+      <div class="pedals" id="pedalsWrap">
+        <div id="brakePedal" class="pedal pedal-brake" role="button" tabindex="0">
+          <div class="pedal-title">BRAKE</div>
+          <div class="pedal-sub">Hold • Down / S / Space</div>
+        </div>
+        <div id="gasPedal" class="pedal pedal-gas" role="button" tabindex="0">
+          <div class="pedal-title">GAS</div>
+          <div class="pedal-sub">Hold • Up / W</div>
+        </div>
+        <div class="gps-pedal-overlay"><span class="gps-pedal-badge">GPS ACTIVE • LIVE TELEMETRY</span></div>
+      </div>
+
+      <div class="audio-grid">
+        <label class="file-btn" for="bulkInput">Select All Clips (Bulk)</label>
+        <label class="file-btn-sec" for="batchInput">Audio Picker</label>
+        <button id="preflightBtn" class="btn on-green" type="button">RUN PRE-FLIGHT TEST</button>
+        <button id="clearAllBtn" class="btn danger" type="button">CLEAR ALL</button>
+        <button id="silenceBtn" class="btn danger" type="button">SILENCE</button>
+        <button id="engineAudioBtn" class="btn" type="button">ENGINE: OFF</button>
+        <button id="disableSynthBtn" class="btn" type="button">DISABLE SYNTH: OFF</button>
+        <button id="altalRepeatBtn" class="btn on-amber" type="button">ALTAL REPEAT: ON</button>
+        <button id="gpsBtn" class="btn" type="button">GPS: OFF</button>
+      </div>
+
+      <div id="importDiag" class="status-banner">
+        Received: 0 file(s) • Matched: 0 / 32 • Unmatched: None
+      </div>
+
+      <div class="mix-row">
+        <span>ALERT VOL</span>
+        <input id="mixSlider" type="range" min="0" max="100" value="85" aria-label="Alert volume slider" />
+        <span id="mixVal">85%</span>
+      </div>
+
+      <div id="altalCountdown" class="status-banner warn" style="display:none; margin-top:6px;">
+        HOLDING OVRSPD • ALTAL IN 4.0s
+      </div>
+
+      <div id="statusBanner" class="status-banner">
+        0 / 32 clips bound. Selecting files stores lightweight File refs (&lt;5ms) and decodes lazily on demand.
+      </div>
+
+      <input id="bulkInput" type="file" accept="*/*" multiple />
+      <input id="batchInput" type="file" accept="audio/*" multiple />
+      <input id="singleInput" type="file" accept="audio/*" />
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="tabs" id="deckTabs">
+      <button class="tab-btn active" data-tab="all" type="button">ALL (32)</button>
+      <button class="tab-btn" data-tab="speed" type="button">SPEED (5)</button>
+      <button class="tab-btn" data-tab="trip" type="button">TRIP (7)</button>
+      <button class="tab-btn" data-tab="warn" type="button">WARNINGS (20)</button>
+    </div>
+
+    <!-- 32-Channel Annunciator Deck -->
+    <div id="deck" class="deck"></div>
+
+    <!-- Event Log -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span class="label">Event Log</span>
+        <span id="sysStatus" class="label" style="color:var(--green); font-weight:800;">SYSTEM OK</span>
+      </div>
+      <div id="logList" class="log-list">
+        <div class="log-item">[--:--:--] Ready. Zero-freeze engine active.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* -----------------------------------------------------------------
+       * HELPERS (Safe DOM lookup & event binding)
+       * ----------------------------------------------------------------- */
+      function byId(id) {
+        return document.getElementById(id);
+      }
+
+      function safeOn(id, evt, fn, opts) {
+        var el = byId(id);
+        if (el && typeof el.addEventListener === "function") {
+          el.addEventListener(evt, fn, opts || false);
+        }
+        return el;
+      }
+
+      function safeId(key) {
+        return String(key).toLowerCase().replace(".", "-");
+      }
+
+      /* -----------------------------------------------------------------
+       * 1. ALL 32 SCHUMIXMD-SOUNDPACK CLIPS
+       * ----------------------------------------------------------------- */
+      var CLIPS = [
+        // SPEED (5)
+        { key: "10.wav",     cat: "speed", color: "cyan",  emergency: false, role: "10 km/h launch (reset < 6)",           synth: { text: "Ten" }, speedTrig: 10, speedReset: 6 },
+        { key: "20.wav",     cat: "speed", color: "cyan",  emergency: false, role: "20 km/h climb (reset < 16)",           synth: { text: "Twenty" }, speedTrig: 20, speedReset: 16 },
+        { key: "30.wav",     cat: "speed", color: "cyan",  emergency: false, role: "30 km/h city cruise (reset < 26)",     synth: { text: "Thirty" }, speedTrig: 30, speedReset: 26 },
+        { key: "40.wav",     cat: "speed", color: "cyan",  emergency: false, role: "40 km/h tactical cruise (reset < 36)", synth: { text: "Forty" }, speedTrig: 40, speedReset: 36 },
+        { key: "50.wav",     cat: "speed", color: "cyan",  emergency: false, role: "50 km/h high speed (reset < 46)",      synth: { text: "Fifty" }, speedTrig: 50, speedReset: 46 },
+        // TRIP (7)
+        { key: "100.wav",    cat: "trip",  color: "green", emergency: false, role: "Trip 100 m",                           synth: { text: "One hundred" }, tripM: 100 },
+        { key: "200.wav",    cat: "trip",  color: "green", emergency: false, role: "Trip 200 m",                           synth: { text: "Two hundred" }, tripM: 200 },
+        { key: "300.wav",    cat: "trip",  color: "green", emergency: false, role: "Trip 300 m",                           synth: { text: "Three hundred" }, tripM: 300 },
+        { key: "400.wav",    cat: "trip",  color: "green", emergency: false, role: "Trip 400 m",                           synth: { text: "Four hundred" }, tripM: 400 },
+        { key: "500.wav",    cat: "trip",  color: "green", emergency: false, role: "Trip 500 m",                           synth: { text: "Five hundred" }, tripM: 500 },
+        { key: "1000.wav",   cat: "trip",  color: "green", emergency: false, role: "Trip 1000 m (1.0 km)",                 synth: { text: "One thousand" }, tripM: 1000 },
+        { key: "2500.wav",   cat: "trip",  color: "green", emergency: false, role: "Trip 2500 m (2.5 km)",                 synth: { text: "Two thousand five hundred" }, tripM: 2500 },
+        // WARNINGS (20)
+        { key: "STRTUP.wav", cat: "warn",  color: "green", emergency: true,  role: "System Startup / MASTER ARM ON",       synth: { type: "chime", freq: 660 } },
+        { key: "APDISC.wav", cat: "warn",  color: "amber", emergency: true,  role: "MASTER ARM OFF / SAFE",                synth: { text: "Autopilot disconnect" } },
+        { key: "APDIS2.wav", cat: "warn",  color: "amber", emergency: true,  role: "GPS Disconnected",                     synth: { text: "Disconnect" } },
+        { key: "ATTEND.wav", cat: "warn",  color: "cyan",  emergency: true,  role: "Chime / Refuel / Pre-Flight Start",    synth: { type: "chime", freq: 880 } },
+        { key: "ALTAL1.wav", cat: "warn",  color: "amber", emergency: false, role: "Caution 55 km/h (reset < 50)",         synth: { type: "chime", freq: 720 } },
+        { key: "ALTAL2.wav", cat: "warn",  color: "red",   emergency: false, role: "Max rated 60 km/h (reset < 54)",       synth: { type: "chime", freq: 980 } },
+        { key: "ALTENT.wav", cat: "warn",  color: "amber", emergency: false, role: "Enter 55–60 km/h band (reset < 50)",   synth: { text: "Caution speed" } },
+        { key: "OVRSPD.wav", cat: "warn",  color: "red",   emergency: true,  role: "Overspeed >61 km/h (reset < 55)",      synth: { text: "Overspeed" } },
+        { key: "TERAIN.wav", cat: "warn",  color: "red",   emergency: true,  role: "Redline >=64 km/h held 1.2s",          synth: { text: "Terrain" } },
+        { key: "PULLUP.wav", cat: "warn",  color: "red",   emergency: true,  role: "Hard brake ΔV <= -8.5 held 250ms",     synth: { text: "Pull up" } },
+        { key: "TERPUL.wav", cat: "warn",  color: "red",   emergency: true,  role: "Panic stop ΔV <= -14 from >30",        synth: { text: "Terrain, pull up" } },
+        { key: "SNKRAT.wav", cat: "warn",  color: "amber", emergency: false, role: "Sink rate ΔV <= -5.5 from >25",        synth: { text: "Sink rate" } },
+        { key: "DONSNK.wav", cat: "warn",  color: "amber", emergency: false, role: "Don't sink: 5–12 km/h after >25",      synth: { text: "Don't sink" } },
+        { key: "BNKANG.wav", cat: "warn",  color: "amber", emergency: false, role: "Sharp G-force |ΔV| >= 10",             synth: { text: "Bank angle" } },
+        { key: "WINSHR.wav", cat: "warn",  color: "amber", emergency: false, role: "Windshear rapid accel ΔV >= +7.5",     synth: { text: "Windshear" } },
+        { key: "MINIM.wav",  cat: "warn",  color: "amber", emergency: false, role: "Stop <=2 km/h after >12 (re-arm >8)",   synth: { text: "Minimums" } },
+        { key: "APRMIN.wav", cat: "warn",  color: "green", emergency: false, role: "Slow <10 km/h after >20",              synth: { text: "Approaching minimums" } },
+        { key: "LOWGEA.wav", cat: "warn",  color: "green", emergency: false, role: "Slow <15 km/h after >25",              synth: { text: "Low gear" } },
+        { key: "LOWFLP.wav", cat: "warn",  color: "amber", emergency: false, role: "Low fuel <= 25% (1.33 L)",             synth: { text: "Low fuel" } },
+        { key: "LOWTRN.wav", cat: "warn",  color: "red",   emergency: true,  role: "Critical fuel <= 10% (0.53 L)",        synth: { text: "Critical fuel" } }
+      ];
+
+      var TRIP_TARGETS = [100, 200, 300, 400, 500, 1000, 2500];
+      var MAX_DIAL = 70;
+      var TANK_LITERS = 5.30;
+      var BASE_L_PER_KM = 1 / 47;
+      var IDLE_BURN_L_PER_SEC = 0.00018;
+      var FUEL_SCALES = [1, 25, 100];
+      var GLOBAL_GAP_MS = 1400;
+
+      /* -----------------------------------------------------------------
+       * 2. STATE (Single source of truth, zero duplicates)
+       * ----------------------------------------------------------------- */
+      var state = {
+        masterArmed: true,
+        speed: 0,
+        rpm: 1200,
+        deltaV: 0,
+        throttle: 0,
+        brake: 0,
+        fuelLiters: TANK_LITERS,
+        fuel: 100,
+        fuelScaleIdx: 1, // default 25x
+        tripMeters: 0,
+        alertVolume: 0.85,
+        engineAudio: false,
+        disableSynth: false,
+        altalRepeat: true,
+        activeTab: "all",
+        activeBindKey: null,
+        lastFrame: performance.now(),
+        lastNonEmergencyMs: 0,
+        redlineHoldMs: 0,
+        hardBrakeHoldMs: 0,
+        overspeedAnchorSpeed: null,
+        overspeedSteadyMs: 0,
+        lastAltalRepeatMs: 0,
+        wasAbove12: false,
+        wasAbove20: false,
+        wasAbove25: false,
+        gpsActive: false,
+        gpsWatchId: null,
+        gpsStatus: "OFF",
+        gpsAccuracy: null,
+        gpsSource: "—",
+        gpsLastFixMs: null,
+        gpsLastCoord: null,
+        gpsSmoothedSpeed: 0,
+        wakeLock: null,
+        testRunning: false,
+        testAbort: false,
+        testTimer: null
+      };
+
+      var audioMap = new Map();
+      var clipStates = new Map();
+      CLIPS.forEach(function (c) {
+        clipStates.set(c.key, { status: "ARMED", cooldownUntil: 0, timer: null });
+      });
+
+      var audioCtx = null;
+      var masterGain = null;
+      var activeBufferSources = [];
+      var sharedAudioEl = null;
+      var sharedAudioUrl = null;
+      var engineOsc = null;
+      var engineGain = null;
+
+      /* -----------------------------------------------------------------
+       * 3. LOGGING & BANNER HELPERS
+       * ----------------------------------------------------------------- */
+      function addLog(msg) {
+        try {
+          var list = byId("logList");
+          if (!list) return;
+          var d = new Date();
+          var ts = String(d.getHours()).padStart(2, "0") + ":" +
+                   String(d.getMinutes()).padStart(2, "0") + ":" +
+                   String(d.getSeconds()).padStart(2, "0");
+          var item = document.createElement("div");
+          item.className = "log-item";
+          item.textContent = "[" + ts + "] " + msg;
+          list.insertBefore(item, list.firstChild);
+          while (list.children.length > 24) {
+            list.removeChild(list.lastChild);
+          }
+        } catch (_) {}
+      }
+
+      function setBanner(msg, mode) {
+        var b = byId("statusBanner");
+        if (!b) return;
+        b.textContent = msg;
+        b.className = "status-banner" + (mode ? " " + mode : "");
+      }
+
+      function updateImportDiag(received, unmatchedNames) {
+        var d = byId("importDiag");
+        if (!d) return;
+        var list = (unmatchedNames && unmatchedNames.length)
+          ? unmatchedNames.slice(0, 6).join(", ") + (unmatchedNames.length > 6 ? " (+" + (unmatchedNames.length - 6) + " more)" : "")
+          : "None";
+        d.textContent = "Received: " + received + " file(s) • Matched: " + audioMap.size + " / 32 • Unmatched: " + list;
+        d.className = "status-banner" + ((unmatchedNames && unmatchedNames.length) ? " warn" : (audioMap.size > 0 ? " ok" : ""));
+      }
+
+      function updateSummaryBanner() {
+        var bound = audioMap.size;
+        var bufs = 0;
+        audioMap.forEach(function (e) { if (e.buffer) bufs++; });
+        if (bound === 0) {
+          setBanner("0 / 32 clips bound. Selecting files stores lightweight File refs (<5ms) and decodes lazily on demand.", "");
+        } else {
+          setBanner(bound + " / 32 clips bound (" + bufs + " decoded to WAV BUFFER). Tap any tile or RUN PRE-FLIGHT TEST to decode.", "ok");
+        }
+      }
+
+      /* -----------------------------------------------------------------
+       * 4. SIMPLE STRING-ONLY STEM MATCHER (Zero fragile regexes)
+       * ----------------------------------------------------------------- */
+      function normalizeStem(rawName) {
+        var s = String(rawName || "");
+        try { s = decodeURIComponent(s); } catch (_) {}
+
+        // Strip query or hash
+        s = s.split("?")[0].split("#")[0];
+
+        // Strip directory paths and Android content:// prefixes using plain split
+        var parts = s.split("/");
+        s = parts[parts.length - 1];
+        parts = s.split("\\");
+        s = parts[parts.length - 1];
+        parts = s.split(":");
+        s = parts[parts.length - 1];
+        s = s.trim();
+
+        // Strip file extension
+        var dotIdx = s.lastIndexOf(".");
+        if (dotIdx > 0) {
+          s = s.slice(0, dotIdx);
+        }
+
+        // Lowercase and keep only letters and digits via simple char loop
+        var lower = s.toLowerCase();
+        var out = "";
+        for (var i = 0; i < lower.length; i++) {
+          var ch = lower.charCodeAt(i);
+          var isDigit = (ch >= 48 && ch <= 57);
+          var isLetter = (ch >= 97 && ch <= 122);
+          if (isDigit || isLetter) {
+            out += lower.charAt(i);
+          }
+        }
+        return out;
+      }
+
+      function isAllDigits(str) {
+        if (!str || str.length === 0) return false;
+        for (var i = 0; i < str.length; i++) {
+          var ch = str.charCodeAt(i);
+          if (ch < 48 || ch > 57) return false;
+        }
+        return true;
+      }
+
+      /* -----------------------------------------------------------------
+       * 5. WEB AUDIO ENGINE (Lazy init on gesture, wrapped in try/catch)
+       * ----------------------------------------------------------------- */
+      function getAudioCtx() {
+        try {
+          if (!audioCtx) {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            audioCtx = new AC();
+            masterGain = audioCtx.createGain();
+            masterGain.gain.value = state.alertVolume;
+            masterGain.connect(audioCtx.destination);
+          }
+          if (audioCtx.state === "suspended") {
+            audioCtx.resume().catch(function () {});
+          }
+          return audioCtx;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function setMasterVolume(val) {
+        state.alertVolume = Math.max(0, Math.min(1, val));
+        try {
+          if (masterGain && audioCtx) {
+            masterGain.gain.setTargetAtTime(state.alertVolume, audioCtx.currentTime, 0.02);
+          }
+          if (sharedAudioEl) sharedAudioEl.volume = state.alertVolume;
+        } catch (_) {}
+      }
+
+      function playChime(freq) {
+        try {
+          if (state.disableSynth) return;
+          var ctx = getAudioCtx();
+          if (!ctx || !masterGain || state.alertVolume <= 0) return;
+          var t = ctx.currentTime;
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq || 700, t);
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.14, t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+          osc.connect(gain);
+          gain.connect(masterGain);
+          osc.start(t);
+          osc.stop(t + 0.24);
+        } catch (_) {}
+      }
+
+      function playSynth(clip) {
+        try {
+          if (state.disableSynth) return;
+          if (clip.synth && clip.synth.type === "chime") {
+            playChime(clip.synth.freq || 740);
+          } else if (clip.synth && clip.synth.text && "speechSynthesis" in window) {
+            var u = new SpeechSynthesisUtterance(clip.synth.text);
+            u.rate = 1.08;
+            u.pitch = 0.94;
+            u.volume = state.alertVolume;
+            window.speechSynthesis.speak(u);
+          }
+        } catch (_) {}
+      }
+
+      function startEngineOsc() {
+        try {
+          var ctx = getAudioCtx();
+          if (!ctx) return;
+          stopEngineOsc();
+          engineOsc = ctx.createOscillator();
+          engineGain = ctx.createGain();
+          engineOsc.type = "sawtooth";
+          engineOsc.frequency.setValueAtTime(55, ctx.currentTime);
+          engineGain.gain.setValueAtTime(0.025 * state.alertVolume, ctx.currentTime);
+          engineOsc.connect(engineGain);
+          engineGain.connect(ctx.destination);
+          engineOsc.start();
+        } catch (_) {}
+      }
+
+      function stopEngineOsc() {
+        try {
+          if (engineOsc) { engineOsc.stop(); engineOsc.disconnect(); engineOsc = null; }
+          if (engineGain) { engineGain.disconnect(); engineGain = null; }
+        } catch (_) {}
+      }
+
+      function updateEngineOsc() {
+        try {
+          if (!state.engineAudio || !engineOsc || !engineGain || !audioCtx) return;
+          var freq = state.fuelLiters <= 0 ? 28 : 46 + (state.rpm / 8200) * 165;
+          var vol = state.fuelLiters <= 0 ? 0 : (0.022 + state.throttle * 0.04) * state.alertVolume;
+          engineOsc.frequency.setTargetAtTime(freq, audioCtx.currentTime, 0.05);
+          engineGain.gain.setTargetAtTime(vol, audioCtx.currentTime, 0.05);
+        } catch (_) {}
+      }
+
+      function stopPreflight() {
+        state.testAbort = true;
+        state.testRunning = false;
+        if (state.testTimer) { clearTimeout(state.testTimer); state.testTimer = null; }
+        var pBtn = byId("preflightBtn");
+        if (pBtn) {
+          pBtn.textContent = "RUN PRE-FLIGHT TEST";
+          pBtn.className = "btn on-green";
+        }
+      }
+
+      function silenceAll() {
+        try {
+          stopPreflight();
+          activeBufferSources.forEach(function (src) {
+            try { src.stop(0); src.disconnect(); } catch (_) {}
+          });
+          activeBufferSources = [];
+          if (sharedAudioEl) {
+            try { sharedAudioEl.pause(); sharedAudioEl.currentTime = 0; } catch (_) {}
+          }
+          if ("speechSynthesis" in window) {
+            try { window.speechSynthesis.cancel(); } catch (_) {}
+          }
+          addLog("Silenced all active audio");
+        } catch (_) {}
+      }
+
+      /* -----------------------------------------------------------------
+       * 6. BADGES & LAZY PER-CLIP DECODING
+       * ----------------------------------------------------------------- */
+      function updateBadge(key) {
+        var sid = safeId(key);
+        var el = byId("pb-" + sid);
+        var fl = byId("fl-" + sid);
+        var entry = audioMap.get(key);
+        if (!el) return;
+
+        if (!entry) {
+          el.className = "pbadge";
+          el.textContent = "SYNTH (UNBOUND)";
+          if (fl) { fl.className = "tile-file"; fl.textContent = "UNBOUND"; }
+        } else if (entry.badge === "BUFFER") {
+          el.className = "pbadge buffer";
+          el.textContent = "WAV BUFFER";
+          if (fl) { fl.className = "tile-file bound"; fl.textContent = entry.name + " • WAV BUFFER"; }
+        } else if (entry.badge === "EL") {
+          el.className = "pbadge el";
+          el.textContent = "WAV EL";
+          if (fl) { fl.className = "tile-file bound"; fl.textContent = entry.name + " • WAV EL"; }
+        } else if (entry.badge === "CTX_LOCKED") {
+          el.className = "pbadge err";
+          el.textContent = "CTX LOCKED";
+          if (fl) { fl.className = "tile-file"; fl.textContent = entry.name + " • CTX LOCKED"; }
+        } else if (entry.badge === "ERR") {
+          el.className = "pbadge err";
+          el.textContent = "SYNTH (DECODE ERR)";
+          if (fl) { fl.className = "tile-file"; fl.textContent = entry.name + " • SYNTH (DECODE ERR)"; }
+        } else {
+          el.className = "pbadge ready";
+          el.textContent = "BOUND (LAZY)";
+          if (fl) { fl.className = "tile-file bound"; fl.textContent = entry.name + " • BOUND (LAZY)"; }
+        }
+      }
+
+      function playViaSharedElement(entry, key, clip, reason) {
+        try {
+          if (!sharedAudioEl) {
+            sharedAudioEl = new Audio();
+            sharedAudioEl.preload = "auto";
+          }
+          if (sharedAudioUrl) {
+            try { URL.revokeObjectURL(sharedAudioUrl); } catch (_) {}
+            sharedAudioUrl = null;
+          }
+          sharedAudioUrl = URL.createObjectURL(entry.file);
+          sharedAudioEl.src = sharedAudioUrl;
+          sharedAudioEl.volume = state.alertVolume;
+          entry.badge = "EL";
+          updateBadge(key);
+          var p = sharedAudioEl.play();
+          if (p && typeof p.catch === "function") {
+            p.catch(function () {
+              entry.badge = "ERR";
+              updateBadge(key);
+              playSynth(clip);
+              addLog("WAV EL blocked [" + key + "] -> SYNTH (DECODE ERR)");
+            });
+          }
+          addLog("FIRED [WAV EL]: " + key + " — " + reason);
+        } catch (_) {
+          entry.badge = "ERR";
+          updateBadge(key);
+          playSynth(clip);
+          addLog("WAV EL err [" + key + "] -> SYNTH (DECODE ERR)");
+        }
+      }
+
+      function playBufferSource(buffer, ctx) {
+        var src = ctx.createBufferSource();
+        src.buffer = buffer;
+        src.connect(masterGain);
+        src.onended = function () {
+          var i = activeBufferSources.indexOf(src);
+          if (i !== -1) activeBufferSources.splice(i, 1);
+          try { src.disconnect(); } catch (_) {}
+        };
+        activeBufferSources.push(src);
+        src.start(0);
+      }
+
+      function decodeAndPlayClip(key, entry, clip, reason, silentOnly) {
+        var ctx = getAudioCtx();
+        if (entry.buffer && ctx && masterGain) {
+          if (!silentOnly) {
+            if (ctx.state === "suspended") {
+              entry.badge = "CTX_LOCKED";
+              updateBadge(key);
+              addLog("CTX LOCKED [" + key + "] — tap screen to unlock");
+              return Promise.resolve(false);
+            }
+            try {
+              playBufferSource(entry.buffer, ctx);
+              entry.badge = "BUFFER";
+              updateBadge(key);
+              addLog("FIRED [WAV BUFFER]: " + key + " — " + reason);
+            } catch (_) {
+              playViaSharedElement(entry, key, clip, reason);
+            }
+          }
+          return Promise.resolve(true);
+        }
+
+        if (entry.decodeFailed || !ctx) {
+          if (!silentOnly) playViaSharedElement(entry, key, clip, reason);
+          return Promise.resolve(false);
+        }
+
+        if (entry.decoding) return Promise.resolve(false);
+        entry.decoding = true;
+
+        return entry.file.arrayBuffer()
+          .then(function (ab) {
+            return new Promise(function (resolve, reject) {
+              try {
+                var p = ctx.decodeAudioData(ab.slice(0), resolve, reject);
+                if (p && typeof p.then === "function") p.then(resolve).catch(reject);
+              } catch (err) {
+                reject(err);
+              }
+            });
+          })
+          .then(function (decoded) {
+            entry.decoding = false;
+            entry.buffer = decoded;
+            entry.badge = "BUFFER";
+            updateBadge(key);
+            updateSummaryBanner();
+            if (!silentOnly) {
+              try {
+                playBufferSource(decoded, ctx);
+                addLog("FIRED [WAV BUFFER]: " + key + " — " + reason);
+              } catch (_) {
+                playViaSharedElement(entry, key, clip, reason);
+              }
+            }
+            return true;
+          })
+          .catch(function () {
+            entry.decoding = false;
+            entry.decodeFailed = true;
+            if (!silentOnly) {
+              playViaSharedElement(entry, key, clip, reason);
+            } else {
+              entry.badge = "EL";
+              updateBadge(key);
+            }
+            return false;
+          });
+      }
+
+      function bindLightweightFile(key, file) {
+        audioMap.set(key, {
+          file: file,
+          name: file.name || key,
+          buffer: null,
+          decoding: false,
+          decodeFailed: false,
+          badge: "READY"
+        });
+        updateBadge(key);
+      }
+
+      function processBatchFiles(fileList) {
+        var t0 = performance.now();
+        var raw = Array.from(fileList || []);
+        if (!raw.length) return;
+
+        var matchedThisBatch = 0;
+        var unmatchedNames = [];
+        var remaining = [];
+
+        // Pass 1: EXACT stem match (10 never collides with 100 or 1000)
+        raw.forEach(function (f) {
+          var fStem = normalizeStem(f.name);
+          var exactClip = CLIPS.find(function (c) {
+            return normalizeStem(c.key) === fStem;
+          });
+          if (exactClip) {
+            bindLightweightFile(exactClip.key, f);
+            matchedThisBatch++;
+          } else {
+            remaining.push({ file: f, stem: fStem });
+          }
+        });
+
+        // Pass 2: Safe non-numeric alias / substring match
+        remaining.forEach(function (item) {
+          var fStem = item.stem;
+          var foundClip = null;
+          if (!isAllDigits(fStem) && fStem.length >= 3) {
+            foundClip = CLIPS.find(function (c) {
+              var cStem = normalizeStem(c.key);
+              if (isAllDigits(cStem)) return false;
+              return fStem.indexOf(cStem) !== -1 || cStem.indexOf(fStem) !== -1;
+            });
+          }
+          if (foundClip) {
+            bindLightweightFile(foundClip.key, item.file);
+            matchedThisBatch++;
+          } else {
+            unmatchedNames.push(item.file.name || fStem || "unknown");
+          }
+        });
+
+        var dt = (performance.now() - t0).toFixed(1);
+        updateImportDiag(raw.length, unmatchedNames);
+        updateSummaryBanner();
+        addLog("Batch merged: " + matchedThisBatch + "/" + raw.length + " matched in " + dt + "ms (total " + audioMap.size + "/32)");
+      }
+
+      /* -----------------------------------------------------------------
+       * 7. SEQUENTIAL PRE-FLIGHT TEST (250ms yield between clips)
+       * ----------------------------------------------------------------- */
+      function runPreflightTest() {
+        var pBtn = byId("preflightBtn");
+        if (state.testRunning) {
+          stopPreflight();
+          addLog("Pre-flight test stopped");
+          return;
+        }
+        getAudioCtx();
+
+        var keys = [];
+        CLIPS.forEach(function (c) { if (audioMap.has(c.key)) keys.push(c.key); });
+        if (!keys.length) {
+          fireClip("ATTEND.wav", "Pre-flight chime", true, 0);
+          setBanner("No files loaded yet. Synth chime tested OK.", "warn");
+          return;
+        }
+
+        state.testRunning = true;
+        state.testAbort = false;
+        if (pBtn) {
+          pBtn.textContent = "STOP TEST";
+          pBtn.className = "btn danger";
+        }
+        setBanner("Pre-flight decoding 0 / " + keys.length + " clips...", "warn");
+
+        var idx = 0;
+        var okCount = 0;
+
+        function step() {
+          if (state.testAbort || idx >= keys.length) {
+            state.testRunning = false;
+            state.testTimer = null;
+            if (pBtn) {
+              pBtn.textContent = "RUN PRE-FLIGHT TEST";
+              pBtn.className = "btn on-green";
+            }
+            if (!state.testAbort) {
+              updateSummaryBanner();
+              addLog("Pre-flight complete: " + okCount + "/" + keys.length + " buffered");
+            }
+            return;
+          }
+
+          var k = keys[idx++];
+          var entry = audioMap.get(k);
+          var clip = CLIPS.find(function (c) { return c.key === k; });
+          var tile = byId("tile-" + safeId(k));
+          if (tile) tile.classList.add("flash-amber");
+          setBanner("Pre-flight decoding " + idx + " / " + keys.length + " (" + k + ")...", "warn");
+
+          decodeAndPlayClip(k, entry, clip, "Pre-flight", true).then(function (ok) {
+            if (ok) okCount++;
+            state.testTimer = setTimeout(function () {
+              if (tile) tile.classList.remove("flash-amber");
+              step();
+            }, 250);
+          });
+        }
+
+        step();
+      }
+
+      /* -----------------------------------------------------------------
+       * 8. TRIGGER & ANTI-SPAM LATCHING ENGINE
+       * ----------------------------------------------------------------- */
+      function updateTilePill(key) {
+        var el = byId("pill-" + safeId(key));
+        var st = clipStates.get(key);
+        if (!el || !st) return;
+        el.className = "pill " + st.status.toLowerCase();
+        el.textContent = st.status;
+      }
+
+      function rearm(key) {
+        var st = clipStates.get(key);
+        if (st && st.status === "LATCHED") {
+          st.status = "ARMED";
+          updateTilePill(key);
+        }
+      }
+
+      function fireClip(key, reason, manual, cooldownMs) {
+        var clip = CLIPS.find(function (c) { return c.key === key; });
+        var st = clipStates.get(key);
+        if (!clip || !st) return;
+        if (!manual && !state.masterArmed) return;
+
+        var now = Date.now();
+        if (!manual && !clip.emergency) {
+          if (now - state.lastNonEmergencyMs < GLOBAL_GAP_MS) return;
+          state.lastNonEmergencyMs = now;
+        }
+
+        if (!manual) {
+          st.status = "ACTIVE";
+          if (cooldownMs && cooldownMs > 0) st.cooldownUntil = now + cooldownMs;
+          if (st.timer) clearTimeout(st.timer);
+          st.timer = setTimeout(function () {
+            st.status = "LATCHED";
+            updateTilePill(key);
+          }, 900);
+          updateTilePill(key);
+        }
+
+        var tile = byId("tile-" + safeId(key));
+        if (tile) {
+          var cls = "flash-" + clip.color;
+          tile.classList.add(cls);
+          setTimeout(function () { tile.classList.remove(cls); }, 900);
+        }
+
+        var entry = audioMap.get(key);
+        if (entry && entry.file) {
+          decodeAndPlayClip(key, entry, clip, reason, false);
+        } else {
+          playSynth(clip);
+          addLog("FIRED [SYNTH (UNBOUND)]: " + key + " — " + reason);
+        }
+      }
+
+      function evaluateRules(dtMs) {
+        var now = Date.now();
+        var v = state.speed;
+        var dv = state.deltaV;
+        var f = state.fuel;
+        var tm = state.tripMeters;
+
+        if (v > 12) state.wasAbove12 = true;
+        if (v > 20) state.wasAbove20 = true;
+        if (v > 25) state.wasAbove25 = true;
+
+        // Phase badge
+        var phaseBadge = byId("phaseBadge");
+        var pt = "PARKED", pc = "";
+        if (v >= 64)     { pt = "REDLINE >=64"; pc = "red"; }
+        else if (v > 61) { pt = "OVERSPEED";    pc = "red"; }
+        else if (v >= 55){ pt = "HIGH ALERT";   pc = "amber"; }
+        else if (v >= 50){ pt = "HIGH SPEED";   pc = "amber"; }
+        else if (v >= 40){ pt = "TACTICAL";     pc = "green"; }
+        else if (v >= 30){ pt = "CITY CRUISE";  pc = "green"; }
+        else if (v >= 20){ pt = "CLIMB";        pc = "green"; }
+        else if (v >= 10){ pt = "LAUNCH";       pc = "green"; }
+        else if (v > 2)  { pt = "ROLLOUT";      pc = "green"; }
+        if (phaseBadge) { phaseBadge.textContent = pt; phaseBadge.className = "phase-badge " + pc; }
+
+        // Envelope bar
+        var envBar = byId("envBar");
+        if (envBar) {
+          var segs = envBar.querySelectorAll(".env-seg");
+          for (var sIdx = 0; sIdx < segs.length; sIdx++) {
+            var seg = segs[sIdx];
+            var band = Number(seg.getAttribute("data-band"));
+            seg.className = "env-seg";
+            if (v >= band) {
+              if (band >= 55) seg.classList.add(v > 61 ? "on-red" : "on-amber");
+              else if (band >= 50) seg.classList.add("on-amber");
+              else seg.classList.add("on-green");
+            }
+          }
+        }
+
+        if (!state.masterArmed) return;
+
+        // 1. Speed Callouts
+        CLIPS.forEach(function (c) {
+          if (c.cat !== "speed") return;
+          if (v < c.speedReset) rearm(c.key);
+          else if (v >= c.speedTrig && clipStates.get(c.key).status === "ARMED") {
+            fireClip(c.key, "@ " + v.toFixed(1) + " km/h", false, 0);
+          }
+        });
+
+        // 2. Trip Distance Callouts
+        var nextTrip = "DONE";
+        for (var i = 0; i < TRIP_TARGETS.length; i++) {
+          var m = TRIP_TARGETS[i];
+          var tk = m + ".wav";
+          var tst = clipStates.get(tk);
+          if (tst && tst.status === "ARMED") {
+            if (tm >= m) fireClip(tk, "Trip " + m + " m", false, 0);
+            else if (nextTrip === "DONE") nextTrip = m >= 1000 ? (m / 1000).toFixed(1) + " km" : m + " m";
+          }
+        }
+        var nextTripLabel = byId("nextTripLabel");
+        if (nextTripLabel) nextTripLabel.textContent = nextTrip;
+
+        // 3. Speed Band Alerts
+        if (v < 50) { rearm("ALTAL1.wav"); rearm("ALTENT.wav"); }
+        if (v >= 55 && clipStates.get("ALTAL1.wav").status === "ARMED") {
+          fireClip("ALTAL1.wav", "@ " + v.toFixed(1) + " km/h", false, 0);
+        } else if (v >= 55 && v <= 60 && clipStates.get("ALTENT.wav").status === "ARMED") {
+          fireClip("ALTENT.wav", "Entered 55–60 band", false, 0);
+        }
+
+        if (v < 54) rearm("ALTAL2.wav");
+        else if (v >= 60 && clipStates.get("ALTAL2.wav").status === "ARMED") {
+          fireClip("ALTAL2.wav", "Max rated 60 km/h", false, 0);
+        }
+
+        if (v < 55) rearm("OVRSPD.wav");
+        else if (v > 61 && clipStates.get("OVRSPD.wav").status === "ARMED") {
+          fireClip("OVRSPD.wav", ">61 km/h", false, 0);
+        }
+
+        if (v < 58) rearm("TERAIN.wav");
+        if (v >= 64) {
+          state.redlineHoldMs += dtMs;
+          if (state.redlineHoldMs >= 1200 && clipStates.get("TERAIN.wav").status === "ARMED") {
+            fireClip("TERAIN.wav", ">=64 km/h held 1.2s", false, 0);
+          }
+        } else {
+          state.redlineHoldMs = 0;
+        }
+
+        // Steady-speed overspeed ALTAL repeat (>=55 km/h within ±1.2 km/h for 4.0s)
+        var altalCountdown = byId("altalCountdown");
+        if (state.altalRepeat && v >= 55) {
+          if (state.overspeedAnchorSpeed === null) {
+            state.overspeedAnchorSpeed = v;
+            state.overspeedSteadyMs = 0;
+          } else if (Math.abs(v - state.overspeedAnchorSpeed) <= 1.2) {
+            state.overspeedSteadyMs += dtMs;
+            var remSec = Math.max(0, (4000 - state.overspeedSteadyMs) / 1000);
+            if (altalCountdown) {
+              altalCountdown.style.display = "block";
+              altalCountdown.textContent = "HOLDING OVRSPD • ALTAL IN " + remSec.toFixed(1) + "s";
+            }
+            if (state.overspeedSteadyMs >= 4000 && (now - state.lastAltalRepeatMs >= 1200)) {
+              var repeatKey = v > 60 ? "ALTAL2.wav" : "ALTAL1.wav";
+              state.lastAltalRepeatMs = now;
+              state.overspeedSteadyMs = 0;
+              fireClip(repeatKey, "ALTAL REPEAT (steady " + v.toFixed(1) + " km/h)", true, 0);
+            }
+          } else {
+            state.overspeedAnchorSpeed = v;
+            state.overspeedSteadyMs = 0;
+            if (altalCountdown) altalCountdown.style.display = "none";
+          }
+        } else {
+          state.overspeedAnchorSpeed = null;
+          state.overspeedSteadyMs = 0;
+          if (altalCountdown) altalCountdown.style.display = "none";
+        }
+
+        // 4. Maneuver & Decel/Accel Warnings
+        var stTP = clipStates.get("TERPUL.wav");
+        if (stTP.status === "LATCHED" && now >= stTP.cooldownUntil) rearm("TERPUL.wav");
+        if (dv <= -14 && v > 30 && stTP.status === "ARMED") fireClip("TERPUL.wav", "Panic stop ΔV " + dv.toFixed(1), false, 6000);
+
+        var stPU = clipStates.get("PULLUP.wav");
+        if (stPU.status === "LATCHED" && now >= stPU.cooldownUntil) rearm("PULLUP.wav");
+        if (dv <= -8.5) {
+          state.hardBrakeHoldMs += dtMs;
+          if (state.hardBrakeHoldMs >= 250 && stPU.status === "ARMED") fireClip("PULLUP.wav", "Hard brake ΔV " + dv.toFixed(1), false, 3500);
+        } else { state.hardBrakeHoldMs = 0; }
+
+        var stSR = clipStates.get("SNKRAT.wav");
+        if (stSR.status === "LATCHED" && now >= stSR.cooldownUntil) rearm("SNKRAT.wav");
+        if (dv <= -5.5 && v > 25 && stSR.status === "ARMED") fireClip("SNKRAT.wav", "Decel ΔV " + dv.toFixed(1), false, 4500);
+
+        var stWS = clipStates.get("WINSHR.wav");
+        if (stWS.status === "LATCHED" && now >= stWS.cooldownUntil) rearm("WINSHR.wav");
+        if (dv >= 7.5 && stWS.status === "ARMED") fireClip("WINSHR.wav", "Rapid accel ΔV +" + dv.toFixed(1), false, 4500);
+
+        var stBA = clipStates.get("BNKANG.wav");
+        if (stBA.status === "LATCHED" && now >= stBA.cooldownUntil) rearm("BNKANG.wav");
+        if (Math.abs(dv) >= 10 && stBA.status === "ARMED") fireClip("BNKANG.wav", "G-spike |ΔV| " + Math.abs(dv).toFixed(1), false, 4000);
+
+        // Approach / Stop
+        if (v > 25) { rearm("DONSNK.wav"); rearm("LOWGEA.wav"); }
+        if (v >= 5 && v <= 12 && state.wasAbove25 && clipStates.get("DONSNK.wav").status === "ARMED") {
+          fireClip("DONSNK.wav", "Rolling 5–12 after >25", false, 0);
+          state.wasAbove25 = false;
+        }
+        if (v < 15 && state.wasAbove25 && clipStates.get("LOWGEA.wav").status === "ARMED") {
+          fireClip("LOWGEA.wav", "Slowing <15 after >25", false, 0);
+        }
+        if (v > 20) rearm("APRMIN.wav");
+        else if (v < 10 && state.wasAbove20 && clipStates.get("APRMIN.wav").status === "ARMED") {
+          fireClip("APRMIN.wav", "Slowing <10 after >20", false, 0);
+          state.wasAbove20 = false;
+        }
+        if (v > 8) rearm("MINIM.wav");
+        else if (v <= 2 && state.wasAbove12 && clipStates.get("MINIM.wav").status === "ARMED") {
+          fireClip("MINIM.wav", "Stopped <=2 km/h", false, 0);
+          state.wasAbove12 = false;
+        }
+
+        // 5. Fuel Warnings
+        if (f > 30) rearm("LOWFLP.wav");
+        else if (f <= 25 && clipStates.get("LOWFLP.wav").status === "ARMED") fireClip("LOWFLP.wav", "Fuel <= 25%", false, 0);
+
+        if (f > 15) rearm("LOWTRN.wav");
+        else if (f <= 10 && clipStates.get("LOWTRN.wav").status === "ARMED") fireClip("LOWTRN.wav", "Critical fuel <= 10%", false, 0);
+      }
+
+      /* -----------------------------------------------------------------
+       * 9. SVG SPEEDOMETER (0–70 KM/H WITH 55 TICK & >60 REDLINE)
+       * ----------------------------------------------------------------- */
+      function polar(cx, cy, r, deg) {
+        var rad = (deg - 90) * (Math.PI / 180);
+        return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+      }
+
+      function arcPath(cx, cy, r, startDeg, endDeg) {
+        var s = polar(cx, cy, r, endDeg);
+        var e = polar(cx, cy, r, startDeg);
+        var large = (endDeg - startDeg) <= 180 ? "0" : "1";
+        return "M " + s.x.toFixed(2) + " " + s.y.toFixed(2) + " A " + r + " " + r + " 0 " + large + " 0 " + e.x.toFixed(2) + " " + e.y.toFixed(2);
+      }
+
+      function spdToDeg(v) {
+        return -90 + (Math.max(0, Math.min(MAX_DIAL, v)) / MAX_DIAL) * 180;
+      }
+
+      function buildSpeedometer() {
+        var speedoBands = byId("speedoBands");
+        var speedoTicks = byId("speedoTicks");
+        if (!speedoBands || !speedoTicks) return;
+        var NS = "http://www.w3.org/2000/svg";
+
+        [
+          { from: 0,  to: 55, color: "#22c55e" },
+          { from: 55, to: 60, color: "#f59e0b" },
+          { from: 60, to: 70, color: "#ef4444" }
+        ].forEach(function (z) {
+          var p = document.createElementNS(NS, "path");
+          p.setAttribute("d", arcPath(130, 140, 100, spdToDeg(z.from), spdToDeg(z.to)));
+          p.setAttribute("fill", "none");
+          p.setAttribute("stroke", z.color);
+          p.setAttribute("stroke-width", "10");
+          p.setAttribute("stroke-opacity", "0.85");
+          speedoBands.appendChild(p);
+        });
+
+        var labeled = [0, 10, 20, 30, 40, 50, 55, 60, 70];
+        for (var v = 0; v <= 70; v += 5) {
+          var deg = spdToDeg(v);
+          var isLab = labeled.indexOf(v) !== -1;
+          var p1 = polar(130, 140, isLab ? 82 : 88, deg);
+          var p2 = polar(130, 140, 93, deg);
+          var line = document.createElementNS(NS, "line");
+          line.setAttribute("x1", p1.x); line.setAttribute("y1", p1.y);
+          line.setAttribute("x2", p2.x); line.setAttribute("y2", p2.y);
+          line.setAttribute("stroke", isLab ? "#e2e8f0" : "#64748b");
+          line.setAttribute("stroke-width", isLab ? "2" : "1.2");
+          speedoTicks.appendChild(line);
+
+          if (isLab) {
+            var lp = polar(130, 140, 68, deg);
+            var t = document.createElementNS(NS, "text");
+            t.setAttribute("x", lp.x);
+            t.setAttribute("y", lp.y + 4);
+            t.setAttribute("fill", v >= 60 ? "#fca5a5" : (v === 55 ? "#fde68a" : "#94a3b8"));
+            t.setAttribute("font-size", v === 55 ? "8.5" : "10");
+            t.setAttribute("font-family", "ui-monospace, monospace");
+            t.setAttribute("font-weight", "700");
+            t.setAttribute("text-anchor", "middle");
+            t.textContent = String(v);
+            speedoTicks.appendChild(t);
+          }
+        }
+      }
+
+      /* -----------------------------------------------------------------
+       * 10. DECK RENDER
+       * ----------------------------------------------------------------- */
+      function renderDeck() {
+        var deckEl = byId("deck");
+        if (!deckEl) return;
+        deckEl.innerHTML = "";
+
+        CLIPS.forEach(function (clip) {
+          var sid = safeId(clip.key);
+          var bound = audioMap.get(clip.key);
+          var st = clipStates.get(clip.key);
+          var visible = state.activeTab === "all" || state.activeTab === clip.cat;
+
+          var tile = document.createElement("div");
+          tile.className = "tile" + (visible ? "" : " hidden");
+          tile.id = "tile-" + sid;
+          tile.setAttribute("role", "button");
+          tile.setAttribute("tabindex", "0");
+
+          var main = document.createElement("div");
+          main.className = "tile-main";
+
+          var top = document.createElement("div");
+          top.className = "tile-top";
+
+          var pill = document.createElement("span");
+          pill.id = "pill-" + sid;
+          pill.className = "pill " + st.status.toLowerCase();
+          pill.textContent = st.status;
+
+          var pbadge = document.createElement("span");
+          pbadge.id = "pb-" + sid;
+          if (!bound) {
+            pbadge.className = "pbadge"; pbadge.textContent = "SYNTH (UNBOUND)";
+          } else if (bound.badge === "BUFFER") {
+            pbadge.className = "pbadge buffer"; pbadge.textContent = "WAV BUFFER";
+          } else if (bound.badge === "EL") {
+            pbadge.className = "pbadge el"; pbadge.textContent = "WAV EL";
+          } else if (bound.badge === "CTX_LOCKED") {
+            pbadge.className = "pbadge err"; pbadge.textContent = "CTX LOCKED";
+          } else if (bound.badge === "ERR") {
+            pbadge.className = "pbadge err"; pbadge.textContent = "SYNTH (DECODE ERR)";
+          } else {
+            pbadge.className = "pbadge ready"; pbadge.textContent = "BOUND (LAZY)";
+          }
+
+          var title = document.createElement("span");
+          title.textContent = clip.key;
+          top.appendChild(pill);
+          top.appendChild(pbadge);
+          top.appendChild(title);
+
+          var role = document.createElement("div");
+          role.className = "tile-role";
+          role.textContent = clip.role;
+
+          var fLabel = document.createElement("div");
+          fLabel.id = "fl-" + sid;
+          fLabel.className = "tile-file" + (bound ? " bound" : "");
+          fLabel.textContent = bound ? (bound.name + " • " + pbadge.textContent) : "UNBOUND";
+
+          main.appendChild(top);
+          main.appendChild(role);
+          main.appendChild(fLabel);
+
+          var bBtn = document.createElement("button");
+          bBtn.type = "button";
+          bBtn.className = "bind-btn";
+          bBtn.textContent = bound ? "REPLACE" : "BIND";
+          bBtn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            getAudioCtx();
+            state.activeBindKey = clip.key;
+            var sIn = byId("singleInput");
+            if (sIn) { sIn.value = ""; sIn.click(); }
+          });
+
+          tile.addEventListener("click", function () {
+            getAudioCtx();
+            fireClip(clip.key, "Manual test", true, 0);
+          });
+
+          tile.appendChild(main);
+          tile.appendChild(bBtn);
+          deckEl.appendChild(tile);
+        });
+      }
+
+      /* -----------------------------------------------------------------
+       * 11. LIVE GPS + SIM MODE + WAKE LOCK
+       * ----------------------------------------------------------------- */
+      function haversineKm(lat1, lon1, lat2, lon2) {
+        var R = 6371, toRad = Math.PI / 180;
+        var dLat = (lat2 - lat1) * toRad, dLon = (lon2 - lon1) * toRad;
+        var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                Math.cos(lat1 * toRad) * Math.cos(lat2 * toRad) *
+                Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+
+      function requestWakeLock() {
+        try {
+          if (navigator.wakeLock && typeof navigator.wakeLock.request === "function") {
+            navigator.wakeLock.request("screen").then(function (wl) {
+              state.wakeLock = wl;
+            }).catch(function () {});
+          }
+        } catch (_) {}
+      }
+
+      function releaseWakeLock() {
+        try {
+          if (state.wakeLock) {
+            state.wakeLock.release().catch(function () {});
+            state.wakeLock = null;
+          }
+        } catch (_) {}
+      }
+
+      function updateGpsStrip() {
+        var gs = byId("gpsStatusVal");
+        var ga = byId("gpsAccVal");
+        var gsrc = byId("gpsSrcVal");
+        var gage = byId("gpsAgeVal");
+        if (gs) {
+          gs.textContent = state.gpsStatus;
+          gs.className = "gps-v" + (state.gpsStatus === "LOCK" ? " ok" : (state.gpsStatus === "SEARCHING" ? " warn" : (state.gpsStatus === "ERROR" ? " err" : "")));
+        }
+        if (ga) {
+          ga.textContent = state.gpsAccuracy === null ? "—" : "±" + Math.round(state.gpsAccuracy) + "m";
+          ga.className = "gps-v" + (state.gpsAccuracy !== null ? (state.gpsAccuracy <= 30 ? " ok" : " warn") : "");
+        }
+        if (gsrc) gsrc.textContent = state.gpsSource || "—";
+        if (gage) {
+          gage.textContent = state.gpsLastFixMs ? Math.max(0, (Date.now() - state.gpsLastFixMs) / 1000).toFixed(1) + "s ago" : "—";
+        }
+      }
+
+      function showGpsNote(msg) {
+        var n = byId("gpsNote");
+        if (!n) return;
+        if (!msg) { n.textContent = ""; n.classList.remove("show"); }
+        else { n.textContent = msg; n.classList.add("show"); }
+      }
+
+      function setFuelScaleIndex(idx) {
+        state.fuelScaleIdx = idx % FUEL_SCALES.length;
+        var sc = FUEL_SCALES[state.fuelScaleIdx];
+        var fsb = byId("fuelScaleBtn");
+        if (fsb) {
+          fsb.classList.toggle("on-amber", sc > 1);
+          fsb.textContent = sc === 1 ? "SCALE: 1x REAL" : "SCALE: " + sc + "x";
+        }
+      }
+
+      function stopGpsMode(fireDisconnect) {
+        try {
+          if (state.gpsWatchId !== null) {
+            navigator.geolocation.clearWatch(state.gpsWatchId);
+            state.gpsWatchId = null;
+          }
+        } catch (_) {}
+        releaseWakeLock();
+        state.gpsActive = false;
+        state.gpsStatus = "OFF";
+        state.gpsAccuracy = null;
+        state.gpsSource = "—";
+        state.gpsLastFixMs = null;
+        state.gpsLastCoord = null;
+        state.gpsSmoothedSpeed = 0;
+        var gb = byId("gpsBtn");
+        var mb = byId("modeToggleBtn");
+        var pw = byId("pedalsWrap");
+        if (gb) { gb.classList.remove("on-green"); gb.textContent = "GPS: OFF"; }
+        if (mb) { mb.classList.remove("on-green"); mb.textContent = "MODE: SIM"; }
+        if (pw) pw.classList.remove("gps-locked");
+        showGpsNote("");
+        updateGpsStrip();
+        if (fireDisconnect) fireClip("APDIS2.wav", "GPS disconnected", true, 0);
+      }
+
+      function startGpsMode() {
+        if (window.location.protocol === "file:") {
+          state.gpsStatus = "ERROR";
+          updateGpsStrip();
+          showGpsNote("Live GPS on Android Chrome requires HTTPS (host this file on Vercel or GitHub Pages instead of file://).");
+          addLog("GPS blocked on insecure file:// origin");
+          return;
+        }
+        if (!("geolocation" in navigator)) {
+          state.gpsStatus = "ERROR";
+          updateGpsStrip();
+          showGpsNote("Geolocation unavailable on this device.");
+          return;
+        }
+        state.throttle = 0;
+        state.brake = 0;
+        var gp = byId("gasPedal");
+        var bp = byId("brakePedal");
+        if (gp) gp.classList.remove("pressed");
+        if (bp) bp.classList.remove("pressed");
+
+        state.gpsActive = true;
+        state.gpsStatus = "SEARCHING";
+        state.gpsSource = "—";
+        state.gpsLastCoord = null;
+        state.gpsSmoothedSpeed = 0;
+        setFuelScaleIndex(0); // Auto 1x REAL in GPS mode
+        requestWakeLock();
+
+        var gb = byId("gpsBtn");
+        var mb = byId("modeToggleBtn");
+        var pw = byId("pedalsWrap");
+        if (gb) { gb.classList.add("on-green"); gb.textContent = "GPS: ON"; }
+        if (mb) { mb.classList.add("on-green"); mb.textContent = "MODE: GPS"; }
+        if (pw) pw.classList.add("gps-locked");
+        showGpsNote("");
+        updateGpsStrip();
+        addLog("GPS tracking started");
+
+        try {
+          state.gpsWatchId = navigator.geolocation.watchPosition(
+            function (pos) {
+              var c = pos.coords || {};
+              var acc = typeof c.accuracy === "number" ? c.accuracy : 999;
+              var nowMs = typeof pos.timestamp === "number" ? pos.timestamp : Date.now();
+              state.gpsStatus = "LOCK";
+              state.gpsAccuracy = acc;
+              state.gpsLastFixMs = Date.now();
+
+              var distKmStep = 0;
+              if (state.gpsLastCoord && typeof c.latitude === "number" && typeof c.longitude === "number") {
+                if ((nowMs - state.gpsLastCoord.time) / 1000 > 0.1) {
+                  distKmStep = haversineKm(state.gpsLastCoord.lat, state.gpsLastCoord.lon, c.latitude, c.longitude);
+                }
+              }
+
+              var rawKmh = null;
+              var src = "HAVERSINE";
+              if (typeof c.speed === "number" && !isNaN(c.speed) && c.speed >= 0) {
+                rawKmh = c.speed * 3.6;
+                src = "DOPPLER";
+              } else if (state.gpsLastCoord && distKmStep > 0) {
+                var dtH = (nowMs - state.gpsLastCoord.time) / 3600000;
+                rawKmh = dtH > 0 ? distKmStep / dtH : 0;
+              } else {
+                rawKmh = 0;
+              }
+              state.gpsSource = src;
+
+              if (acc <= 30 && rawKmh !== null && rawKmh <= 120) {
+                var prevSm = state.gpsSmoothedSpeed;
+                var dz = rawKmh < 1.5 ? 0 : rawKmh;
+                state.gpsSmoothedSpeed = state.gpsSmoothedSpeed * 0.65 + dz * 0.35;
+                if (dz === 0 && state.gpsSmoothedSpeed < 0.8) state.gpsSmoothedSpeed = 0;
+
+                var dtRate = state.gpsLastCoord ? Math.max(0.2, (nowMs - state.gpsLastCoord.time) / 1000) : 1.0;
+                state.deltaV = state.deltaV * 0.6 + ((state.gpsSmoothedSpeed - prevSm) / dtRate) * 0.4;
+                state.speed = Math.max(0, Math.min(MAX_DIAL, state.gpsSmoothedSpeed));
+
+                var targetRpm = state.fuelLiters <= 0 ? 0 : Math.min(8200, 1200 + (state.speed / 67) * 5600);
+                state.rpm += (targetRpm - state.rpm) * 0.35;
+
+                if (state.gpsLastCoord && distKmStep > 0 && state.speed >= 1.5 && distKmStep < 0.5) {
+                  state.tripMeters += distKmStep * 1000;
+                  if (state.fuelLiters > 0) {
+                    state.fuelLiters = Math.max(0, state.fuelLiters - distKmStep * BASE_L_PER_KM * FUEL_SCALES[state.fuelScaleIdx]);
+                    state.fuel = (state.fuelLiters / TANK_LITERS) * 100;
+                  }
+                }
+                if (typeof c.latitude === "number" && typeof c.longitude === "number") {
+                  state.gpsLastCoord = { lat: c.latitude, lon: c.longitude, time: nowMs };
+                }
+              }
+              showGpsNote(acc <= 30 ? "" : "Poor GPS accuracy (±" + Math.round(acc) + "m > 30m limit).");
+              updateGpsStrip();
+            },
+            function (err) {
+          try {
+            if (state.gpsWatchId !== null) {
+              navigator.geolocation.clearWatch(state.gpsWatchId);
+              state.gpsWatchId = null;
+            }
+          } catch (_) {}
+          releaseWakeLock();
+          state.gpsActive = false;
+          state.gpsStatus = "ERROR";
+          state.gpsAccuracy = null;
+          state.gpsSource = "—";
+          state.gpsLastFixMs = null;
+          state.gpsLastCoord = null;
+          state.gpsSmoothedSpeed = 0;
+
+          var gb = byId("gpsBtn");
+          var mb = byId("modeToggleBtn");
+          var pw = byId("pedalsWrap");
+          if (gb) { gb.classList.remove("on-green"); gb.textContent = "GPS: OFF"; }
+          if (mb) { mb.classList.remove("on-green"); mb.textContent = "MODE: SIM"; }
+          if (pw) pw.classList.remove("gps-locked");
+
+          updateGpsStrip();
+          showGpsNote("GPS error: " + ((err && err.message) ? err.message : "Permission denied") + " (HTTPS required on Chrome).");
+          addLog("GPS error — reverted to SIM mode & unlocked pedals");
+        },
+        { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 }
+      );
+    } catch (err) {
+      state.gpsActive = false;
+      state.gpsStatus = "ERROR";
+      var gb2 = byId("gpsBtn");
+      var mb2 = byId("modeToggleBtn");
+      var pw2 = byId("pedalsWrap");
+      if (gb2) { gb2.classList.remove("on-green"); gb2.textContent = "GPS: OFF"; }
+      if (mb2) { mb2.classList.remove("on-green"); mb2.textContent = "MODE: SIM"; }
+      if (pw2) pw2.classList.remove("gps-locked");
+      updateGpsStrip();
+      showGpsNote("GPS exception: " + ((err && err.message) ? err.message : "blocked"));
+    }
+      }
+
+      /* -----------------------------------------------------------------
+       * 12. SINGLE PHYSICS & RENDER LOOP (clamped dt <= 0.05)
+       * ----------------------------------------------------------------- */
+      function loop(now) {
+        var dtMs = Math.max(0, now - state.lastFrame);
+        var dt = Math.min(dtMs / 1000, 0.05);
+        state.lastFrame = now;
+
+        if (dt > 0) {
+          if (!state.gpsActive) {
+            var prev = state.speed;
+            var distKm = (state.speed / 3600) * dt;
+            state.tripMeters += distKm * 1000;
+
+            if (state.fuelLiters > 0) {
+              var burnL = (IDLE_BURN_L_PER_SEC * dt + distKm * BASE_L_PER_KM * (1 + state.throttle * 0.22)) * FUEL_SCALES[state.fuelScaleIdx];
+              state.fuelLiters = Math.max(0, state.fuelLiters - burnL);
+              state.fuel = (state.fuelLiters / TANK_LITERS) * 100;
+            }
+
+            var accel = 0;
+            if (state.fuelLiters > 0 && state.throttle > 0) {
+              if (state.speed < 12) accel = state.throttle * 7.8;
+              else if (state.speed < 40) accel = state.throttle * 11.4;
+              else accel = state.throttle * Math.max(2.6, 11.4 - (state.speed - 40) * 0.28);
+            }
+            var drag = state.speed > 0.05 ? 1.05 + 0.0018 * state.speed * state.speed : 0;
+            state.speed = Math.max(0, Math.min(MAX_DIAL, state.speed + (accel - drag - state.brake * 19.5) * dt));
+            state.deltaV = state.deltaV * 0.78 + ((state.speed - prev) / dt) * 0.22;
+
+            var targetRpm = state.fuelLiters <= 0 ? 0 : Math.min(8200, 1200 + (state.speed / 67) * 5600 + state.throttle * 1200);
+            state.rpm += (targetRpm - state.rpm) * Math.min(1, dt * 8);
+          } else {
+            updateGpsStrip();
+          }
+
+          updateEngineOsc();
+          evaluateRules(dt * 1000);
+        }
+
+        var sv = byId("spdVal");
+        var sn = byId("speedoNeedle");
+        var rv = byId("rpmVal");
+        var rf = byId("rpmFill");
+        var dp = byId("deltaPill");
+        var fp = byId("fuelPctText");
+        var fm = byId("fuelMeta");
+        var ff = byId("fuelFill");
+        var tv = byId("tripVal");
+
+        if (sv) sv.textContent = String(Math.round(state.speed));
+        if (sn) sn.setAttribute("transform", "rotate(" + spdToDeg(state.speed).toFixed(2) + " 130 140)");
+        if (rv) rv.textContent = String(Math.round(state.rpm));
+        if (rf) rf.style.width = Math.max(0, Math.min(100, ((state.rpm - 1200) / 7000) * 100)).toFixed(1) + "%";
+        if (dp) {
+          dp.textContent = "Δ " + (state.deltaV > 0.05 ? "+" : "") + state.deltaV.toFixed(1) + " /s";
+          dp.classList.toggle("accel", state.deltaV >= 7.5);
+          dp.classList.toggle("brake", state.deltaV <= -5.5);
+        }
+        if (fp && ff) {
+          fp.textContent = state.fuelLiters.toFixed(2) + " / 5.30 L (" + Math.round(state.fuel) + "%)";
+          if (fm) fm.textContent = "EST RANGE: ~" + Math.round(state.fuelLiters * 47) + " km • ~47 km/L";
+          ff.style.width = state.fuel.toFixed(1) + "%";
+          if (state.fuel <= 10) { fp.className = "fuel-pct red"; ff.style.background = "#ef4444"; }
+          else if (state.fuel <= 25) { fp.className = "fuel-pct amber"; ff.style.background = "#f59e0b"; }
+          else { fp.className = "fuel-pct"; ff.style.background = "#22c55e"; }
+        }
+        if (tv) tv.textContent = Math.round(state.tripMeters) + " m (" + (state.tripMeters / 1000).toFixed(2) + " km)";
+
+        requestAnimationFrame(loop);
+      }
+
+      /* -----------------------------------------------------------------
+       * 13. PEDAL & BUTTON LISTENERS (Using safeOn)
+       * ----------------------------------------------------------------- */
+      function bindPedal(id, onDown, onUp) {
+        var el = byId(id);
+        if (!el) return;
+        function press(e) {
+          try {
+            if (e && e.cancelable && typeof e.preventDefault === "function") e.preventDefault();
+            getAudioCtx();
+            el.classList.add("pressed");
+            onDown();
+          } catch (_) {}
+        }
+        function release() {
+          try {
+            el.classList.remove("pressed");
+            onUp();
+          } catch (_) {}
+        }
+        el.addEventListener("pointerdown", press);
+        el.addEventListener("pointerup", release);
+        el.addEventListener("pointercancel", release);
+        el.addEventListener("pointerleave", release);
+        el.addEventListener("mousedown", press);
+        el.addEventListener("mouseup", release);
+        el.addEventListener("mouseleave", release);
+        el.addEventListener("touchstart", press, { passive: false });
+        el.addEventListener("touchend", release);
+        el.addEventListener("touchcancel", release);
+      }
+
+      bindPedal("gasPedal", function () { state.throttle = 1; }, function () { state.throttle = 0; });
+      bindPedal("brakePedal", function () { state.brake = 1; }, function () { state.brake = 0; });
+
+      window.addEventListener("keydown", function (e) {
+        try {
+          if (e.code === "ArrowUp" || e.key === "w" || e.key === "W") {
+            if (e.code === "ArrowUp") e.preventDefault();
+            state.throttle = 1;
+            var gp = byId("gasPedal");
+            if (gp) gp.classList.add("pressed");
+          }
+          if (e.code === "ArrowDown" || e.code === "Space" || e.key === "s" || e.key === "S") {
+            if (e.code === "ArrowDown" || e.code === "Space") e.preventDefault();
+            state.brake = 1;
+            var bp = byId("brakePedal");
+            if (bp) bp.classList.add("pressed");
+          }
+        } catch (_) {}
+      });
+
+      window.addEventListener("keyup", function (e) {
+        try {
+          if (e.code === "ArrowUp" || e.key === "w" || e.key === "W") {
+            state.throttle = 0;
+            var gp = byId("gasPedal");
+            if (gp) gp.classList.remove("pressed");
+          }
+          if (e.code === "ArrowDown" || e.code === "Space" || e.key === "s" || e.key === "S") {
+            state.brake = 0;
+            var bp = byId("brakePedal");
+            if (bp) bp.classList.remove("pressed");
+          }
+        } catch (_) {}
+      });
+
+      safeOn("armBtn", "click", function () {
+        getAudioCtx();
+        state.masterArmed = !state.masterArmed;
+        var b = byId("armBtn");
+        if (b) {
+          b.classList.toggle("armed", state.masterArmed);
+          b.textContent = state.masterArmed ? "MASTER ARM: ON" : "MASTER ARM: SAFE";
+        }
+        fireClip(state.masterArmed ? "STRTUP.wav" : "APDISC.wav", state.masterArmed ? "Armed" : "Safe", true, 0);
+      });
+
+      safeOn("modeToggleBtn", "click", function () {
+        getAudioCtx();
+        if (state.gpsActive) stopGpsMode(true); else startGpsMode();
+      });
+
+      safeOn("gpsBtn", "click", function () {
+        getAudioCtx();
+        if (state.gpsActive) stopGpsMode(true); else startGpsMode();
+      });
+
+      safeOn("fuelScaleBtn", "click", function () {
+        setFuelScaleIndex(state.fuelScaleIdx + 1);
+        addLog("Fuel scale: " + FUEL_SCALES[state.fuelScaleIdx] + "x");
+      });
+
+      safeOn("refuelBtn", "click", function () {
+        getAudioCtx();
+        state.fuelLiters = TANK_LITERS;
+        state.fuel = 100;
+        rearm("LOWFLP.wav");
+        rearm("LOWTRN.wav");
+        fireClip("ATTEND.wav", "Refueled 5.30 L", true, 0);
+      });
+
+      safeOn("resetTripBtn", "click", function () {
+        state.tripMeters = 0;
+        TRIP_TARGETS.forEach(function (m) { rearm(m + ".wav"); });
+        var nt = byId("nextTripLabel");
+        if (nt) nt.textContent = "100 m";
+        addLog("Trip meter reset");
+      });
+
+      safeOn("preflightBtn", "click", runPreflightTest);
+
+      safeOn("clearAllBtn", "click", function () {
+        stopPreflight();
+        audioMap.clear();
+        CLIPS.forEach(function (c) { updateBadge(c.key); });
+        updateImportDiag(0, []);
+        updateSummaryBanner();
+        addLog("Cleared all audio bindings");
+      });
+
+      safeOn("silenceBtn", "click", silenceAll);
+
+      safeOn("engineAudioBtn", "click", function () {
+        getAudioCtx();
+        state.engineAudio = !state.engineAudio;
+        var b = byId("engineAudioBtn");
+        if (b) {
+          b.classList.toggle("on-amber", state.engineAudio);
+          b.textContent = state.engineAudio ? "ENGINE: ON" : "ENGINE: OFF";
+        }
+        if (state.engineAudio) startEngineOsc(); else stopEngineOsc();
+      });
+
+      safeOn("disableSynthBtn", "click", function () {
+        state.disableSynth = !state.disableSynth;
+        var b = byId("disableSynthBtn");
+        if (b) {
+          b.classList.toggle("danger", state.disableSynth);
+          b.textContent = state.disableSynth ? "DISABLE SYNTH: ON" : "DISABLE SYNTH: OFF";
+        }
+      });
+
+      safeOn("altalRepeatBtn", "click", function () {
+        state.altalRepeat = !state.altalRepeat;
+        var b = byId("altalRepeatBtn");
+        if (b) {
+          b.classList.toggle("on-amber", state.altalRepeat);
+          b.textContent = state.altalRepeat ? "ALTAL REPEAT: ON" : "ALTAL REPEAT: OFF";
+        }
+        var ac = byId("altalCountdown");
+        if (!state.altalRepeat && ac) ac.style.display = "none";
+      });
+
+      safeOn("mixSlider", "input", function (e) {
+        var v = Number(e.target.value);
+        setMasterVolume(v / 100);
+        var mv = byId("mixVal");
+        if (mv) mv.textContent = v + "%";
+      });
+
+      var deckTabs = byId("deckTabs");
+      if (deckTabs) {
+        var tabBtns = deckTabs.querySelectorAll(".tab-btn");
+        for (var tIdx = 0; tIdx < tabBtns.length; tIdx++) {
+          (function (btn) {
+            btn.addEventListener("click", function () {
+              for (var j = 0; j < tabBtns.length; j++) tabBtns[j].classList.remove("active");
+              btn.classList.add("active");
+              state.activeTab = btn.getAttribute("data-tab") || "all";
+              renderDeck();
+            });
+          })(tabBtns[tIdx]);
+        }
+      }
+
+      safeOn("bulkInput", "change", function (e) {
+        processBatchFiles(e.target.files);
+        e.target.value = "";
+      });
+
+      safeOn("batchInput", "change", function (e) {
+        processBatchFiles(e.target.files);
+        e.target.value = "";
+      });
+
+      safeOn("singleInput", "change", function (e) {
+        var f = e.target.files && e.target.files[0];
+        if (f && state.activeBindKey) {
+          bindLightweightFile(state.activeBindKey, f);
+          addLog("Bound " + state.activeBindKey + " <- " + f.name);
+          updateImportDiag(1, []);
+          updateSummaryBanner();
+        }
+        state.activeBindKey = null;
+      });
+
+      var deckEl = byId("deck");
+      if (deckEl) {
+        deckEl.addEventListener("dragover", function (e) { e.preventDefault(); deckEl.classList.add("drag-over"); });
+        deckEl.addEventListener("dragleave", function () { deckEl.classList.remove("drag-over"); });
+        deckEl.addEventListener("drop", function (e) {
+          e.preventDefault();
+          deckEl.classList.remove("drag-over");
+          if (e.dataTransfer && e.dataTransfer.files) processBatchFiles(e.dataTransfer.files);
+        });
+      }
+
+      window.addEventListener("beforeunload", function () {
+        stopGpsMode(false);
+        stopEngineOsc();
+        if (sharedAudioUrl) { try { URL.revokeObjectURL(sharedAudioUrl); } catch (_) {} }
+      });
+
+      /* -----------------------------------------------------------------
+       * 14. INIT
+       * ----------------------------------------------------------------- */
+      buildSpeedometer();
+      renderDeck();
+      updateSummaryBanner();
+      updateGpsStrip();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
